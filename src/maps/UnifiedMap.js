@@ -478,7 +478,26 @@ export class UnifiedMap {
     const layers = findLayersAtPoint(latlng, this.countriesLayer);
 
     if (layers.length > 0) {
-      this.selectCountry(layers[0], latlng);
+      const clickedLayer = layers[0];
+      const clickedCode = clickedLayer.countryCode;
+
+      // Check if hints are active and restrict selection accordingly
+      if (this.hintsEnabled) {
+        // If candidates are highlighted, only allow selection from candidates
+        if (this.hintManager.areCandidatesHighlighted()) {
+          if (!this.candidateCountries.includes(clickedCode)) {
+            return; // Ignore click on non-candidate country
+          }
+        }
+        // If continent is zoomed but candidates not yet shown, only allow continent countries
+        else if (this.hintManager.isContinentZoomed()) {
+          if (!this.continentCountries.includes(clickedCode)) {
+            return; // Ignore click on non-continent country
+          }
+        }
+      }
+
+      this.selectCountry(clickedLayer, latlng);
     } else {
       // Clicked ocean
       this.placeMarker(latlng);
