@@ -924,12 +924,12 @@ html, body {
   font-size: 0.9rem;
 }
 
-/* Country Info Card - Centered overlay for unified layout */
+/* Country Info Card - Right-aligned overlay for unified layout */
 .country-card {
   position: absolute;
   top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  right: 24px;
+  transform: translateY(-50%);
   background: white;
   border-radius: 16px;
   display: flex;
@@ -938,7 +938,7 @@ html, body {
   padding: 2rem;
   z-index: 1001; /* Above Leaflet controls (1000) */
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  max-width: 90%;
+  max-width: 400px;
   max-height: 90%;
   overflow-y: auto;
 }
@@ -1264,6 +1264,14 @@ html, body {
 
   .flag-container img {
     height: 80px;
+  }
+
+  /* Center country card on mobile for better visibility */
+  .country-card {
+    left: 50%;
+    right: auto;
+    transform: translate(-50%, -50%);
+    max-width: 90%;
   }
 }
 

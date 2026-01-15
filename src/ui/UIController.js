@@ -191,16 +191,29 @@ export class UIController {
     this.elements.cardCapitalBonus.textContent = `+${score.capitalBonus}`;
     this.elements.cardRoundScore.textContent = score.total;
 
-    // Next button text
-    this.elements.cardNextBtn.textContent = isLastRound
+    // Hide card's internal next button (we'll use the submit button instead)
+    this.elements.cardNextBtn.style.display = 'none';
+
+    // Transform submit button into next round button
+    this.elements.submitBtn.textContent = isLastRound
       ? languageManager.t('seeResults')
       : languageManager.t('nextRound');
+    this.elements.submitBtn.disabled = false;
+    this.elements.submitBtn.dataset.mode = 'next'; // Mark as next button
 
     this.elements.countryCard.classList.remove('hidden');
   }
 
   hideCountryCard() {
     this.elements.countryCard.classList.add('hidden');
+
+    // Restore submit button to submit mode
+    this.elements.submitBtn.textContent = languageManager.t('submit');
+    this.elements.submitBtn.disabled = true;
+    this.elements.submitBtn.dataset.mode = 'submit';
+
+    // Show card's internal next button again
+    this.elements.cardNextBtn.style.display = '';
   }
 
   updateNextRoundButton(isLastRound) {
