@@ -99,10 +99,42 @@ function pointInGeometry(point, geometry) {
 }
 
 /**
+ * Calculate approximate area of a polygon using the shoelace formula
+ * @param {Array} ring - Array of [lng, lat] coordinates
+ * @returns {number} Approximate area
+ */
+function calculatePolygonArea(ring) {
+  let area = 0;
+  for (let i = 0; i < ring.length - 1; i++) {
+    area += (ring[i][0] * ring[i + 1][1]) - (ring[i + 1][0] * ring[i][1]);
+  }
+  return Math.abs(area / 2);
+}
+
+/**
+ * Calculate total area of a GeoJSON geometry
+ * @param {Object} geometry - GeoJSON geometry object
+ * @returns {number} Total area
+ */
+function calculateGeometryArea(geometry) {
+  if (geometry.type === 'Polygon') {
+    return calculatePolygonArea(geometry.coordinates[0]);
+  } else if (geometry.type === 'MultiPolygon') {
+    let totalArea = 0;
+    for (const polygon of geometry.coordinates) {
+      totalArea += calculatePolygonArea(polygon[0]);
+    }
+    return totalArea;
+  }
+  return 0;
+}
+
+/**
  * Find all GeoJSON layers that contain the given point
+ * Returns smallest area first (to handle enclaves like Lesotho within South Africa)
  * @param {L.LatLng} latlng - Leaflet LatLng object
  * @param {L.GeoJSON} geoJsonLayer - Leaflet GeoJSON layer
- * @returns {Array} Array of layers containing the point
+ * @returns {Array} Array of layers containing the point, sorted by area (smallest first)
  */
 export function findLayersAtPoint(latlng, geoJsonLayer) {
   const point = [latlng.lng, latlng.lat];
@@ -118,6 +150,13 @@ export function findLayersAtPoint(latlng, geoJsonLayer) {
         }
       }
     }
+  });
+
+  // Sort by area (smallest first) to prioritize enclaves
+  results.sort((a, b) => {
+    const areaA = calculateGeometryArea(a.feature.geometry);
+    const areaB = calculateGeometryArea(b.feature.geometry);
+    return areaA - areaB;
   });
 
   return results;

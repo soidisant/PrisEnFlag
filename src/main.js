@@ -137,9 +137,14 @@ document.getElementById('daily-btn').addEventListener('click', () => {
   game.startDailyGame();
 });
 
-// Submit answer button
-document.getElementById('submit-btn').addEventListener('click', () => {
-  game.submitAnswer();
+// Submit answer button (also serves as next round button after submission)
+document.getElementById('submit-btn').addEventListener('click', (e) => {
+  const btn = e.currentTarget;
+  if (btn.dataset.mode === 'next') {
+    game.nextRound();
+  } else {
+    game.submitAnswer();
+  }
 });
 
 // Next round button (in overlay - kept for backwards compatibility)
